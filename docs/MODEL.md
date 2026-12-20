@@ -63,7 +63,7 @@ In the bundled experiment, evening factors sum to 2.11 and the three midday fact
 
 At 20 MW, shifting reduces expected baseline cash cost by CNY 1,310.12, including the incentive. Under combined stress it **raises** ES95 by CNY 1,365.14. In that case weak solar and strong cooling make midday purchases expensive. The largest mean hourly gap still occurs at 16:00. Treat this as a tradeoff, not a blanket improvement.
 
-[Repetitions](stability.csv) show sensitivity to the tail sample. With 1,000 paths, ES uses just 50 costly observations. Only one of five seeds accepts 20 MW for the shifted plan. With seed 1729 and 10,000 paths, 20 MW exceeds the cost ceiling by CNY 1,410.34 and 21 MW passes. The larger run shares its first 1,000 paths with the smaller one. Neither the seed sweep nor the larger run tests out-of-sample accuracy.
+[Repetitions](stability.csv) show sensitivity to the tail sample. With 1,000 paths, ES uses just 50 costly observations. Only one of five seeds accepts 20 MW for the shifted plan. With seed 1729 and 10,000 paths, 20 MW exceeds the cost ceiling by CNY 1,410.34 and 21 MW passes. The sweep repeats seeds 1729 through 1733 at both sizes. Each longer run shares its first 1,000 paths with its shorter counterpart. At 10,000 paths per case, the shifted 21 MW cap clears both limits for four seeds. The exception is seed 1732, with cost ES95 of CNY 300,710.55. At 22 MW, all five clear both limits. In the CSV, `passes_at_22` tests this fixed volume, while `cost_candidate_mw` reports the least expensive eligible volume under the cost rule alone. Neither is an estimate of out-of-sample accuracy.
 
 ## 6. Carbon boundary and deployment limits
 
