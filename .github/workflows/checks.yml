@@ -1,0 +1,24 @@
+name: Research checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate economics, ESG safeguards and event replay
+        run: python -m unittest discover -s tests -v
+      - name: Reproduce the published demonstration
+        run: |
+          python -m risk --meter examples/meter.csv --out runs/check --check
+          cmp index.html runs/check/index.html
+          python -m risk.replay runs/check/risk.json examples/day.csv examples/meter.csv
+          sed -n '/^<script>$/,/^<\/script>$/p' index.html | sed '1d;$d' > runs/script.js
+          node --check runs/script.js
