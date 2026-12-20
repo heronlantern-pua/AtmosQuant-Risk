@@ -19,6 +19,14 @@ python -m risk.observed --out runs/cached --check
 
 [Hourly source checks](risk/observations.py) · [Portfolio settlement and scoring](risk/observed.py) · [Published results](docs/observed.json) · [中文长图](docs/history-zh.jpg)
 
+## Check reserve coverage with Python and SQL
+
+The 360-day rule had zero breaches in 2023. Its mean reserve was about €166,838 per day, nearly twice that of the shorter rule. [Compare the cost of the two rules](docs/COVERAGE.md) using the 95th-quantile loss, which penalises both overfunding and underfunding.
+
+Run `python -m risk.coverage` offline with Python 3.12. [Python](risk/coverage.py) checks the 48 monthly records against the published totals. [SQLite views](risk/coverage.sql) in `runs/coverage/coverage.sqlite` rank months by breach rate and keep incomplete carbon days out of the emissions denominator.
+
+After downloading the historical inputs above, run `python -m risk.coverage --daily runs/history/daily.csv --out runs/audit`. The [daily checks](risk/exceptions.py) reconstruct every reserve with enough visible history, including the 30-day reporting lag. The longest 360-day breach episode ran from 1 to 9 March 2022. Eight of those days had low wind. Use a new output directory on each run.
+
 ## A separate 24-hour stress test in CNY
 
 [Open the shifted schedule](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=en&view=esg) · [中文说明](docs/GUIDE-ZH.md) · [Weather & ETF study](https://github.com/heronlantern-pua/AtmosQuant) · [Run the checks](docs/OPERATIONS.md)
