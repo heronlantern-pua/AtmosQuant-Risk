@@ -1,5 +1,26 @@
 # AtmosQuant-Risk
 
+[Historical replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Field study](docs/FIELD-STUDY.md) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md) · [ETF companion](https://heronlantern-pua.github.io/AtmosQuant/history.html?lang=en)
+
+## Four years of daily procurement tests
+
+A retailer that set a 95% reserve using the previous 360 available daily bills ran over budget on **193 of 1,461 test days**. Low-wind days accounted for 150 of those breaches. Shortening the window to 60 days helped in 2021 but produced more breaches in 2022, 2023 and 2024.
+
+This replay uses 52,608 hours of Danish electricity prices, consumption and wind and solar production, joined to hourly carbon declarations and daily ERA5 weather. The portfolio and shift schedule are hypothetical. The [method](docs/FIELD-STUDY.md) shows why a cheaper schedule in 2022 also increased estimated grid emissions.
+
+[![DK1 reserve coverage, schedule comparison and wind breakdown](docs/history-en.jpg)](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en)
+
+Run the historical study from the repository root with Python 3.12. The first command downloads the inputs. The second uses the same cache offline.
+
+```sh
+python -m risk.observed --fetch --check
+python -m risk.observed --out runs/cached --check
+```
+
+[Hourly source checks](risk/observations.py) · [Portfolio settlement and scoring](risk/observed.py) · [Published results](docs/observed.json) · [中文长图](docs/history-zh.jpg)
+
+## A separate 24-hour stress test in CNY
+
 [Open the shifted schedule](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=en&view=esg) · [中文说明](docs/GUIDE-ZH.md) · [Weather & ETF study](https://github.com/heronlantern-pua/AtmosQuant) · [Run the checks](docs/OPERATIONS.md)
 
 A retailer can move 12 MWh of demand from the evening to midday. That saves CNY 1,310 on the baseline day in this model. On a hot, still, overcast day the move adds CNY 1,365 to the average cost of the worst 5% of outcomes. The buyer needs more power just when the expected solar output falls short.
