@@ -1,5 +1,19 @@
 # 天象量化 · 次日补电风险、碳预算与 ESG
 
+## 用实际电网数据回看四年采购风险
+
+[历史回放](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html) · [月度表](months.csv) · [计算方法](FIELD-STUDY.md) · [深圳 ETF 长期检验](https://heronlantern-pua.github.io/AtmosQuant/history.html)
+
+使用丹麦西部 DK1 区域 2019–2024 年的 52,608 小时电价、负荷和风光出力，按区域规模的 1% 构造假设采购组合。2021 年起，每天只使用截至 30 天前的账单估算风险。360 天窗口的成本风险线在 1,461 天内被突破 193 次，60 天窗口为 190 次。两者都明显偏离名义 5% 的超限率。
+
+评估移峰时，每天把晚间的 12 MWh 转到中午，扣除 96 欧元补偿，日均采购成本下降约 466 欧元。排放计算采用 Energinet 的最终电网平均因子，测试期剔除两天缺失值后，有 611 天同时降成本和降排放。区域数据无法代替企业电表、授权文件或真实合同。该案例仅计算新增购电带来的二氧化碳排放。
+
+[![成本超限与碳排放摘要](history-zh.jpg)](history-zh.jpg)
+
+用 Python 3.12 在项目根目录运行 `python -m risk.observed --fetch --check`。真实响应和逐日账本留在本地。复核时运行 `python -m risk.observed --out runs/cached --check` 即可使用缓存。
+
+## 原有人民币合成压力测试
+
 [项目首页](../README.md) · [模型推导](MODEL.md) · [数据和部署](OPERATIONS.md) · [多次复算结果](stability.csv)
 
 ## 晚高峰的 12 兆瓦时移到中午，合算吗？
