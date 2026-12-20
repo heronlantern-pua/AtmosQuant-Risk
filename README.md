@@ -1,69 +1,56 @@
 # AtmosQuant-Risk
 
-[← AtmosQuant 总平台 · Weather & finance](https://heronlantern-pua.github.io/AtmosQuant/) · [Main repository](https://github.com/heronlantern-pua/AtmosQuant) · [Joint review guide](https://github.com/heronlantern-pua/AtmosQuant/blob/main/INTEGRATION.md)
+[Open the shifted schedule](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=en&view=esg) · [中文说明](docs/GUIDE-ZH.md) · [Weather & ETF study](https://github.com/heronlantern-pua/AtmosQuant) · [Run the checks](docs/OPERATIONS.md)
 
-Open the [20 MW stress test](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=en&view=esg). Switch the demand plan and follow **← Platform** to examine the same public case alongside the weather and the separate ETF study. The Python [bridge](https://github.com/heronlantern-pua/AtmosQuant/blob/main/bridge.py) imports this repository's simulation engine and builds a local SQLite review file.
+A retailer can move 12 MWh of demand from the evening to midday. That saves CNY 1,310 on the baseline day in this model. On a hot, still, overcast day the move adds CNY 1,365 to the average cost of the worst 5% of outcomes. The buyer needs more power just when the expected solar output falls short.
 
-从[天气页面](https://heronlantern-pua.github.io/AtmosQuant/)选择复合压力，再看电力风控与碳预算。两个演示之间只传递公开样例的情景、容量、用电方案、页面与语言。私有输入保留在本地。
+The example uses a synthetic 24-hour schedule. Change the cap size in the [dashboard](https://heronlantern-pua.github.io/AtmosQuant-Risk/) to see which costs move. Change the schedule to see how purchases and emissions move together.
 
-**Weather-driven power procurement, carbon budgets and ESG controls in Python**
+[![Full dashboard with the 20 MW cap, hourly shortfall and both schedules](docs/dashboard-en.jpg)](docs/dashboard-en.jpg)
 
-[Live demo](https://heronlantern-pua.github.io/AtmosQuant-Risk/) · [中文说明](docs/GUIDE-ZH.md) · [Model](docs/MODEL.md) · [Operating guide](docs/OPERATIONS.md) · [Tests](https://github.com/heronlantern-pua/AtmosQuant-Risk/actions/workflows/checks.yml)
+## How much room is left at 20 MW?
 
-A power retailer must decide how much of tomorrow's spot purchases to cover with a price cap. Can it also move flexible demand into lower-carbon hours without violating a customer agreement or a cost limit?
+The two limits are CNY 300,000 for daily cost ES95 and 230 tCO₂e for daily emissions P95. Each has to hold across all five weather cases. The table uses seed 1729 and 1,000 paths per case.
 
-This companion to [AtmosQuant](https://github.com/heronlantern-pua/AtmosQuant) turns a weather forecast into an hourly shortfall, a distribution of procurement costs and a carbon budget check. The same simulated weather paths price both demand schedules and all 25 cap sizes. Every example uses **synthetic data**. The application has no order connection.
+| Schedule | Cap | Expected baseline cost | Highest ES95 | Highest emissions P95 | Binding issue |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Original | 0 MW | ¥93,106.11 | ¥366,519.66 | 231.9579 t | Both limits |
+| Original | 20 MW | ¥97,205.82 | ¥298,111.66 | 231.9579 t | Emissions |
+| Shifted | 20 MW | ¥95,895.70 | ¥299,476.80 | 226.9979 t | ¥523.20 of cost headroom |
 
-![Bilingual risk dashboard showing the combined stress test and ESG comparison](docs/dashboard-en.jpg)
+For each of three evening hours, participating customers move 4 MWh into a corresponding midday hour. The CNY 960 payment is already in the cash figures. The code checks customer permission and a protected load floor before it runs. The emissions estimate covers additional purchases only. The cap changes the bill and leaves those purchases unchanged.
 
-## Try a decision
+## Would the same cap pass again?
 
-Open the [interactive dashboard](https://heronlantern-pua.github.io/AtmosQuant-Risk/) or double-click `index.html` after downloading the repository. Choose **EN** for English.
+Each cell counts how many of five simulations passed **both** limits at that fixed volume after the shift. Several volumes can pass in one run.
 
-1. In **Combined**, compare no cap against 20 MW. Tail cost falls, but the original load plan still fails its carbon budget.
-2. Select **Shift demand** and open **ESG**. Moving 12 MWh changes purchases and estimated emissions. The customer incentive is already in cash cost.
-3. Reduce the slider to 19 MW. The cost limit fails. Changing the cap alone leaves emissions unchanged.
+| Paths per weather case | Observations in the cost tail | 20 MW | 21 MW | 22 MW |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 50 | 1/5 | 1/5 | 5/5 |
+| 10,000 | 500 | 0/5 | 4/5 | 5/5 |
 
-## What the experiment found
+At 10,000 paths, seed 1732 puts the 21 MW cost tail at ¥300,710.55, ¥710.55 over the limit. At 22 MW the largest ES across the five runs is ¥298,267.58. The seeds test simulation noise for one day. They say nothing about the frequency of real weather events.
 
-Daily cost ES95 is the average cost of the most expensive 5% of simulated days. Both limits must hold in all five weather cases. The public example uses 1,000 paths per case and seed 1729.
+[Run the five seeds in the browser](https://heronlantern-pua.github.io/AtmosQuant/#risk?case=joint&mw=21&plan=shifted&lang=en) or inspect the [20 rows](docs/stability.csv). The dashboard in this repository shows the single reference run, including an illustrative meter replay for the original schedule.
 
-| Measure | Original, 0 MW | Original, 20 MW | Shifted, 20 MW |
-|---|---:|---:|---:|
-| Expected baseline cash cost, CNY | 93,106.11 | 97,205.82 | 95,895.70 |
-| Worst daily ES95, CNY | 366,519.66 | 298,111.66 | 299,476.80 |
-| Combined case probability of cost above CNY 300,000 | 46.9% | 1.7% | 2.0% |
-| Worst daily emissions P95, tCO₂e | 231.96 | 231.96 | 227.00 |
-| CNY 300,000 ES limit and 230 tCO₂e P95 budget | Both fail | Carbon fails | Pass for review |
+## Reproduce the figures
 
-**The tradeoff matters.** At the same 20 MW cap, moving demand from evening to midday cuts estimated emissions P95 by 4.96 tCO₂e. It also raises worst-case ES95 by CNY 1,365.14. When solar generation is weak, the additional midday purchases can be expensive.
-
-**The exact size is sensitive to simulation noise.** Five seeds at 1,000 paths give shifted candidates of 20–22 MW. The 10,000-path run at the original seed gives 21 MW. See [the complete seed sweep](docs/stability.csv). These results demonstrate the decision process. They do not establish real-world savings or an optimal hedge.
-
-## Reproduce locally
-
-Python 3.12, standard library only. No network access or API key is required for the example.
+Use Python 3.12 from the repository root. The default experiment uses only the standard library and bundled files.
 
 ```sh
 python -m risk --meter examples/meter.csv --out runs/demo --check
+python -m risk.stability > runs/sweep.csv
 python -m unittest discover -s tests -v
-python -m risk --paths 10000 --out runs/large --check
 ```
 
-Open `runs/demo/index.html`. Inspect `risk.json`, the hourly and capacity CSVs, `esg.csv` and the original-plan settlement replay. Each run writes to a fresh directory. To deliberately fail the carbon test, run `python -m risk --carbon-budget 100 --out runs/tight --check`. Expect an `ESCALATE` result and exit code 3.
+Open `runs/demo/index.html`. Compare `runs/sweep.csv` with [the published results](docs/stability.csv). Use a fresh output directory for subsequent model runs. A tighter budget demonstrates the escalation rule.
 
-## What connects weather, finance and ESG?
+```sh
+python -m risk --carbon-budget 100 --out runs/tight --check
+```
 
-| Decision | Implementation |
-|---|---|
-| Forecast the hourly shortfall | [Weather adapter](risk/weather.py) and [physical balance](risk/engine.py) link temperature, wind and solar radiation to cooling and generation. |
-| Price the downside | [Paired Monte Carlo simulation](risk/engine.py) compares hourly price caps under baseline, heat, low wind, low sun and combined stress. |
-| Protect customers | [Schedule checks](risk/inputs.py) reject unbalanced transfers, consent overruns and protected-load violations. |
-| Evaluate carbon alongside cash | [Joint screening](risk/transition.py) applies cost and emissions limits before ranking plans with a separate internal carbon price. |
-| Review the decision | [Settlement replay](risk/replay.py) scores the frozen original schedule. [Sensitivity tests](risk/stability.py) repeat both arms across seeds. |
+The last run writes its evidence and exits with code 3. No schedule qualifies. A passing schedule still goes to a human reviewer.
 
-## Scope
+[Weather inputs](risk/weather.py) · [Settlement model](risk/engine.py) · [Plan comparison](risk/transition.py) · [Seed sweep](risk/stability.py) · [Meter replay](risk/replay.py) · [Assumptions and sources](docs/MODEL.md)
 
-Only additional grid purchases are in the emissions estimate. The example measures remaining exposure, with no offset credits or removal claims. It cannot establish corporate net zero, a verified reduction or an ESG rating. Before operational use, validate the local contracts, emission factors, customer consent, forecast errors and out-of-sample tail coverage.
-
-See the [model specification and sources](docs/MODEL.md) for definitions and the [operating guide](docs/OPERATIONS.md) for private CSV inputs, optional forecast integration, reproducibility and escalation.
+The example has no trading connection. A field trial would need actual contracts, dated forecasts, customer permissions, validated emission factors and metered outcomes for each schedule. It does not certify a reduction or a carbon-neutral operation.
