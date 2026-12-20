@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AtmosQuant Risk · 次日补电风控</title>
+<style>
+:root{--ink:#112941;--muted:#536980;--line:#d9e3ed;--blue:#235cce;--sea:#097f77;--danger:#bd4332;--bg:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102942;color:white}
+.wrap,nav{width:min(1220px,93%);margin:auto}
+nav,.brand,.row,.actions,button,.tags,.key,.legend,.context{display:flex;align-items:center}
+nav,.row{justify-content:space-between;gap:14px}
+nav{height:66px}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.65px;gap:9px}
+.brand span{font-weight:400;color:#b2ccde}
+.brand svg{width:36px;height:36px}
+button,select{border:1px solid var(--line);border-radius:8px;background:white;padding:9px 14px;color:var(--ink);cursor:pointer;font:inherit;font-weight:550;gap:7px}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #df993b;outline-offset:3px}
+button:hover{background:#f0f6ff}
+button:disabled{cursor:default;opacity:.6}
+.actions{gap:10px}
+.actions button{background:#213f5d;border-color:#41607b;color:#fff;font-size:13px;padding:8px 13px}
+.actions button:hover{background:#31516e}
+.actions .accent{background:#96efe3;color:#0e3547;border-color:#96efe3}
+.actions .accent:hover{background:#b2f6ee}
+main{padding:27px 0 20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.9px;line-height:1.25}
+h2{font-size:17px;line-height:1.4;letter-spacing:-.3px}
+h3{font-weight:500;color:var(--muted);font-size:13px}
+small,.muted,.context{font-size:13px;color:var(--muted)}
+.tags,.context{gap:10px;flex-wrap:wrap}
+.tag,.badge{font-size:12px;font-weight:650;letter-spacing:.2px;display:inline-flex;gap:6px;align-items:center;border-radius:6px;padding:5px 10px}
+.tag{background:#e2eaf8;color:#325687}
+.context{margin-top:7px}
+.context .dot{width:3px;height:3px;border-radius:50%;background:#8192a3}
+.cases{display:flex;gap:7px;flex-wrap:wrap}
+.cases button{font-size:13px;padding:9px 14px;white-space:nowrap}
+.cases button[aria-pressed=true],.cases button.active{color:#fff;background:#245dcd;border-color:#245dcd;box-shadow:0 2px 4px #245dcc24}
+.ico{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.intro{margin-bottom:22px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 3px #153c681f}
+.metric{padding:18px 21px}
+.metric strong{font-size:clamp(25px,2.3vw,34px);font-weight:650;letter-spacing:-1px;line-height:1.25;display:block;margin:8px 0 5px}
+.metric p{font-size:12px;color:var(--muted)}
+.metric .ico{color:#6885a4;width:18px;height:18px}
+.metric.hot{background:#113655;border-color:#113655;color:white}
+.hot h3,.hot .ico{color:#d0e2ef}
+.hot p{color:#9cf4e0}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(325px,1fr);gap:16px;margin-top:16px}
+.panel{padding:21px 23px}
+.legend{gap:15px;flex-wrap:wrap}
+.key{gap:6px;font-size:12px;color:var(--muted)}
+.key i{width:16px;display:inline-block}
+.line{border-top:3px solid var(--blue)}
+.band{height:10px;background:#cfe1fe;border-radius:2px}
+.dash{border-top:2px dashed #df8628}
+#plot{width:100%;display:block;height:262px;overflow:visible}
+.chart{position:relative;margin:9px 0 3px;touch-action:pan-y}
+#tip{position:absolute;top:18px;display:none;pointer-events:none;background:#102942f5;color:white;padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.7;box-shadow:0 3px 13px #1233592e}
+#tip b{color:#9cf4e0}
+.profile{border-top:1px solid #e3ebf2;padding-top:13px;margin-top:5px;font-size:13px;display:flex;align-items:center;gap:9px;color:var(--muted)}
+.profile .ico{color:#2773dc}
+.badge{background:#dcf6ed;color:#0a705d}
+.badge.warn{background:#ffede5;color:#b63f28}
+.value{font-weight:650;font-size:22px;letter-spacing:-.5px}
+input[type=range]{accent-color:var(--blue);width:100%;margin:10px 0 0;cursor:pointer}
+.ticks{font-size:11px;color:#63758c;margin-bottom:14px}
+.details{border-top:1px solid #e3ebf2;margin:12px 0 10px;padding-top:8px}
+.details .row{font-size:13px;padding:4px 0;color:var(--muted)}
+.details b{color:var(--ink);white-space:nowrap}
+.positive{color:var(--sea)!important}
+.negative{color:var(--danger)!important}
+.note{font-size:13px;padding:12px 14px;background:#f0f5fe;border-radius:9px;color:#254b7e}
+.note button{color:#164eaf;background:transparent;font-weight:650;padding:7px 0 0;border:0;text-align:left;font-size:13px}
+.note button:hover{text-decoration:underline}
+.note.fail{color:#993b26;background:#fff3e9}
+#scenario{font-size:12px;color:var(--muted);margin-top:5px}
+.tabbox{display:flex;gap:6px;flex-wrap:wrap}
+.tabbox button{border:0;padding:6px 12px;font-size:13px;color:var(--muted)}
+.tabbox button[aria-pressed=true]{background:#e9f1ff;color:#164fb7}
+.bottom{margin-top:16px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;margin-top:15px;white-space:nowrap}
+td,th{padding:11px 13px;border-bottom:1px solid #e5ecf4}
+th{font-size:12px;color:var(--muted);background:#f4f7fb;font-weight:550}
+td:first-child,th:first-child{text-align:left}
+tr.current{background:#edf5ff;color:#144da5;font-weight:600}
+tr:last-child td{border:none}
+.fine{font-size:12px;color:var(--muted);margin-top:15px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:12px;padding:17px 0;color:var(--muted)}
+a{color:inherit;text-underline-offset:3px}
+footer a{white-space:nowrap}
+#summary{margin-top:8px}
+#capline{margin-top:18px}
+@media(max-width:1060px){.intro{flex-wrap:wrap}.panel{padding:18px}.metric{padding:16px}.legend{gap:8px}.heading{align-items:start;flex-direction:column;gap:7px}.grid{grid-template-columns:minmax(0,1.65fr) minmax(315px,1fr)}}
+@media(max-width:800px){.metrics{grid-template-columns:1fr 1fr;gap:10px}.grid{grid-template-columns:100%}.cases{gap:6px}.cases button{padding:8px 10px}.bottom .row,.intro,footer{align-items:flex-start;flex-direction:column}.panel{padding:16px}.wrap,nav{width:94%}.intro{gap:14px;margin-bottom:14px}.actions button{padding:7px 9px}.context{gap:7px}.metric{padding:14px}.metric strong{font-size:24px}.brand{font-size:18px;gap:6px}.brand svg{width:28px}#plot{height:218px}main{padding-top:20px}.bottom{overflow:hidden}}
+@media(max-width:490px){.actions .caption,.metric .ico{display:none}.cases button{font-size:12px;padding:7px 9px}.metric p{font-size:11px}.metric strong{font-size:22px}.context{font-size:12px}.tag{font-size:11px;padding:4px 6px}.metric{padding:13px 11px}nav{height:58px}.metric h3{font-size:12px}.legend{gap:11px}.key{font-size:11px}.tabbox button{padding:6px 9px}.cases .ico{width:14px;height:14px}h2{font-size:16px}#tip{font-size:11px;padding:8px 9px}}
+@media print{body{background:white}nav,.actions,.cases,.tabbox,input,.ticks,.note button{display:none}.card{box-shadow:none}*{print-color-adjust:exact}.grid{grid-template-columns:1.7fr 1fr}.metric{padding:10px}.panel{padding:14px}.heading{flex-wrap:wrap}.wrap{width:100%}.metrics{grid-template-columns:repeat(4,1fr)}.tablewrap{overflow:visible}td,th{padding:6px;font-size:11px}}
+.climate{margin-top:16px;border-top:3px solid #138a80}
+.climate h2{color:#096a61}
+#cCase{font-size:12px;margin-top:4px}
+.carbonGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin:18px 0}
+.carbonGrid>div+div{border-left:1px solid var(--line);padding-left:18px}
+.carbonGrid strong{font-size:21px;letter-spacing:-.4px;display:block;margin:3px 0}
+.trFoot{padding:10px 14px;background:#ecf8f5;color:#155e57;border-radius:8px;font-size:13px}
+.trFoot button{padding:0;color:#096a61;white-space:nowrap;background:transparent;border:none}
+#plans button[aria-pressed=true]{color:#fff;background:#097f77}
+@media(max-width:950px){.carbonGrid{grid-template-columns:repeat(2,1fr)}.carbonGrid>div:nth-child(3){padding:0;border:0}.transitionRow,.trFoot{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(max-width:580px){.carbonGrid{gap:12px}.carbonGrid strong{font-size:16px}.carbonGrid>div+div{padding-left:8px}.carbonGrid .muted,.carbonGrid h3{font-size:11px}.climate{padding:14px}}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M4 27 16 7l7 12 5-8 9 16" stroke="#93eee2"/><path d="M4 33h21c6 0 5-8 0-8-2 0-3 1-4 2M10 27h6" stroke="white"/></svg>AtmosQuant <span>Risk</span></div>
+<div class="actions"><button id="lang">EN</button><button id="download" class="accent" aria-label="导出 CSV"><svg viewBox="0 0 24 24" class="ico"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="caption" data-zh="导出 CSV" data-en="Export CSV"></span></button></div>
+</nav></header>
+<main class="wrap">
+<section class="intro row">
+<div><h1 data-zh="次日补电风险" data-en="Day-ahead procurement risk"></h1>
+<div class="context"><span class="tag" id="source"></span><span id="day"></span><i class="dot"></i><span id="paths"></span></div></div>
+<div class="cases" id="cases" role="group"></div>
+</section>
+<section class="metrics" id="metrics" aria-live="polite"></section>
+<div class="grid">
+<section class="card panel">
+<div class="row heading">
+<h2 data-zh="逐小时补电缺口" data-en="Hourly shortfall"></h2>
+<div class="legend"><span class="key"><i class="line"></i><span data-zh="平均缺口" data-en="Mean gap"></span></span><span class="key"><i class="band"></i>P10–P90</span><span class="key"><i class="dash"></i><span data-zh="保护容量" data-en="Cap size"></span></span></div>
+</div>
+<p id="scenario"></p>
+<div class="chart"><svg id="plot" role="img" tabindex="0"></svg><div id="tip"></div></div>
+<div class="profile"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg><span id="peak"></span></div>
+</section>
+<section class="card panel">
+<div class="row"><h2 data-zh="全情景成本限额" data-en="All-scenario cost limit"></h2><span id="flag" class="badge"></span></div>
+<div class="row" id="capline"><label for="size" class="muted" data-zh="每小时价格保护容量" data-en="Hourly price cap volume"></label><output class="value" for="size" id="qty"></output></div>
+<input type="range" id="size" min="0" max="24" step="1">
+<div class="row ticks"><span>0 MW</span><span>12 MW</span><span>24 MW</span></div>
+<div class="details" id="details"></div>
+<div id="note" class="note"><div id="advice"></div><button id="apply"></button></div>
+</section>
+</div>
+<section class="card panel climate" id="climate" hidden>
+<div class="row transitionRow">
+<div>
+<h2 data-zh="碳中和路径与 ESG 风控" data-en="Net-zero planning &amp; ESG controls"></h2>
+<div class="muted" id="cCase"></div>
+</div>
+<div class="tabbox" id="plans"><button id="unchanged" data-zh="原用电计划" data-en="Original load"></button><button id="flex" data-zh="负荷移峰" data-en="Shift demand"></button></div>
+</div>
+<div class="carbonGrid">
+<div><h3 id="cLabel"></h3><strong id="footprint"></strong><div id="cDelta" class="muted"></div></div>
+<div><h3 data-zh="最高排放 P95 / 日碳预算" data-en="Worst P95 / carbon budget"></h3><strong id="cLimit"></strong><div id="cPass"></div></div>
+<div><h3 data-zh="S · 用户负荷保护" data-en="S · Customer safeguards"></h3><strong id="sShift"></strong><div class="muted" id="sFee"></div></div>
+<div><h3 data-zh="G · 成本与排放双限额" data-en="G · Cost and carbon limits"></h3><strong id="gState"></strong><div id="gAction" class="muted"></div></div>
+</div>
+<div class="row trFoot"><p id="interpret"></p><button id="switch"></button></div>
+</section>
+<section class="card panel bottom">
+<div class="row"><h2 id="section"></h2><div class="tabbox" id="views"></div></div>
+<div class="tablewrap"><table id="ledger"></table></div>
+<p class="fine" id="summary"></p>
+</section>
+<footer><span id="foot"></span><a href="https://github.com/heronlantern-pua/AtmosQuant-Risk" target="_blank" rel="noopener">AtmosQuant-Risk ↗</a></footer>
+</main>
+<noscript>请开启 JavaScript 显示交互报告。 Enable JavaScript to view this report.</noscript>
+<script id="data" type="application/json">__RISK_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('data').textContent), cfg=D.settings, tr=D.transition;
+let shifted=false,book=D.cases,policy=D.policy,best=policy.candidate;
+const cases=Object.keys(book);
+let english=false, key='joint', q=best?best.mw:0, view='scenarios', activeHour=null;
+const t=(cn,en)=>english?en:cn;
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cash=n=>'¥'+fmt(n);
+const delta=n=>(n>0?'+':n<0?'−':'')+cash(Math.abs(n));
+const ratio=r=>fmt(100*r.over/cfg.paths,2)+'%';
+const name=k=>({base:t('基准','Baseline'),heat:t('高温','Heat'),calm:t('低风','Low wind'),cloud:t('弱光','Low sun'),joint:t('复合压力','Combined')})[k];
+const icons={
+base:'M3 17h4l3-11 4 14 3-8h4',heat:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0M12 10v8M18 6h3M18 10h2',
+calm:'M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h4a2 2 0 1 1-2 2',
+cloud:'M6 19a5 5 0 0 1 0-10 6 6 0 0 1 11 1 4.5 4.5 0 1 1 1 9H6Z',
+joint:'M9 17H6a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 0 1 2 9h-2M13 11l-3 5h5l-3 6',
+money:'M3 5h16v14H3zM19 9h2v6h-7V9h5m-2 3h.1',shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6',
+bars:'M3 20h18M6 16v-4m6 4V8m6 8V3',level:'M2 17a10 10 0 0 1 20 0M12 17l5-9M4 17h1m14 0h1'};
+const icon=k=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+const labels=()=>({scenarios:t('情景对比','Scenarios'),hours:t('小时明细','Hourly'),grid:t('容量对比','Cap sizes'),esg:'ESG',replay:t('事后复盘','Replay')});
+const sections=()=>({scenarios:t('同一容量下的补电成本','Daily cost at the selected size'),hours:t('逐小时模拟均值与分位数','Hourly means and quantiles'),grid:t('基准成本与最差情景风险','Baseline costs and worst-case risk'),esg:t('成本与排放联合筛选','Joint cost and carbon screen'),replay:t('原用电计划的结算复盘','Settlement of the original load plan')});
+const row=(label,n,cls='')=>'<div class="row"><span>'+label+'</span><b class="'+cls+'">'+n+'</b></div>';
+function loadPlan(shift){
+ if(!tr)return;
+ shifted=shift; const arm=shift?tr.shifted:D;
+ book=arm.cases;policy=arm.policy;best=policy.candidate;
+ if(view==='replay'&&shift)view='esg';
+ render();
+}
+function climate(){
+ if(!tr)return;
+ $('climate').hidden=false;
+ $('unchanged').setAttribute('aria-pressed',String(!shifted));
+ $('flex').setAttribute('aria-pressed',String(shifted));
+ const c=book[key].carbon, alt=D.cases[key].carbon, p=tr.decision.plans[shifted?'shifted':'original'];
+ const m=tr.settings, diff=c.mean-alt.mean, w=tr.decision.candidate;
+ const ok=p.carbon_pass&&policy.frontier[q].worst_es95<=cfg.limit;
+ $('cCase').textContent=name(key)+t(' · 仅估算额外补电，不抵扣碳信用',' · Incremental power purchases only. No offsets.');
+ $('cLabel').textContent=t('E · 预计剩余排放','E · Mean residual emissions');
+ $('footprint').textContent=fmt(c.mean,2)+' tCO₂e';
+ $('cDelta').textContent=t('较原计划 ','vs original ')+(diff>0?'+':'')+fmt(diff,2)+' tCO₂e';
+ $('cLimit').textContent=fmt(p.worst_carbon_p95,2)+' / '+fmt(m.budget,2);
+ $('cPass').textContent=name(p.carbon_case)+' · '+(p.carbon_pass?t('碳预算内','Within budget'):t('超出碳预算','Over budget'))+' (tCO₂e)';
+ $('cPass').className='muted '+(p.carbon_pass?'positive':'negative');
+ $('sShift').textContent=fmt(shifted?tr.moved_mwh:0,1)+' MWh';
+ $('sFee').textContent=t('移峰补偿 ','Incentive ')+cash(shifted?tr.payout:0)+t(' · 守恒校验通过',' · Energy conserved');
+ $('gState').textContent=ok?t('通过 · 待复核','Pass · review'):t('未通过','Outside limits');
+ $('gState').className=ok?'positive':'negative';
+ $('gAction').textContent=w?t('候选为','Review ')+(w==='shifted'?t('移峰','shifted'):t('原计划','original'))+' · '+tr.decision.plans[w].mw+' MW':t('无合规组合，需上报','Escalate. No plan passes.');
+ $('interpret').textContent=t('当前情景内部碳成本 ','Scenario shadow cost ')+cash(c.mean*m.shadow)+' ('+cash(m.shadow)+'/tCO₂e)'+t('。仅用于比较，不计入现金成本。调节价格保护容量不会改变排放。',' for comparison only). Price caps do not change emissions.');
+ $('switch').textContent=shifted?t('对比原计划 →','Compare original →'):t('查看移峰影响 →','Test shift →');
+}
+$('unchanged').onclick=()=>loadPlan(false);
+$('flex').onclick=()=>loadPlan(true);
+$('switch').onclick=()=>loadPlan(!shifted);
+function render(){
+ document.documentElement.lang=english?'en':'zh-CN';
+ document.title='AtmosQuant Risk · '+t('次日补电风险','Day-ahead procurement risk');
+ document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=english?e.dataset.en:e.dataset.zh);
+ $('lang').textContent=t('EN','中文');
+ $('source').textContent=D.source==='synthetic'?t('合成样例','Synthetic demo'):t('导入数据','Imported CSV');
+ $('day').textContent=D.day+'  ·  UTC+8';
+ $('paths').textContent=fmt(cfg.paths)+t(' 条路径 / 情景',' paths per case');
+ $('cases').setAttribute('aria-label',t('天气情景','Weather case'));
+ $('cases').innerHTML=cases.map(k=>'<button aria-pressed="'+(k===key)+'" data-k="'+k+'">'+icon(k)+name(k)+'</button>').join('');
+ $('cases').querySelectorAll('button').forEach(b=>b.onclick=()=>{key=b.dataset.k;activeHour=null;render();$('cases').querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+ const [dt,w,g]=D.scenarios[key];
+ climate();
+ $('scenario').textContent=name(key)+(tr?(shifted?t(' · 移峰',' · Shifted'):t(' · 原计划',' · Original')):'')+'  ·  '+t('气温','Temp')+' +'+dt+'°C  /  '+t('风速','Wind')+' ×'+w+'  /  '+t('辐照','GHI')+' ×'+g;
+ const c=book[key], a=c.grid[q], un=c.grid[0], f=policy.frontier[q], diff=f.base_mean-policy.frontier[0].base_mean;
+ const blocks=[
+  [t('预计日成本','Expected daily cost'),cash(a.mean),t('较无保护 ','vs no cap ')+delta(a.mean-un.mean),'money'],
+  [t('成本分位数 · VaR 95%','Daily VaR 95%'),cash(a.var95),t('95% 分位的日成本','95th percentile of cost'),'bars'],
+  [t('尾部均值 · ES 95%','Daily ES 95%'),cash(a.es95),t('最贵 5% 均值，较无保护 ','Worst 5% vs no cap ')+delta(a.es95-un.es95),'shield'],
+  [t('日成本超限概率','Cost above limit'),ratio(a),fmt(a.over)+' / '+fmt(cfg.paths)+t(' 条路径',' paths'),'level']];
+ $('metrics').innerHTML=blocks.map(([label,value,sub,ico],i)=>'<article class="card metric '+(i===2?'hot':'')+'"><div class="row"><h3>'+label+'</h3>'+icon(ico)+'</div><strong>'+value+'</strong><p>'+sub+'</p></article>').join('');
+ $('size').value=q;$('qty').textContent=q+' MW';
+ const excess=f.worst_es95-cfg.limit, passed=excess<=0;
+ $('flag').textContent=passed?t('限额内','Within limit'):t('超出限额','Breach');
+ $('flag').className='badge'+(passed?'':' warn');
+ $('details').innerHTML=row(t('日 ES 限额','Daily ES limit'),cash(cfg.limit))+row(t('最高 ES','Worst ES')+' · '+name(f.binding),cash(f.worst_es95),passed?'positive':'negative')+row(t('基准日成本变化','Baseline cost change'),delta(diff))+row(t('全天保护费','Daily fee'),cash(q*24*cfg.premium));
+ $('note').className='note'+(best?'':' fail');
+ $('advice').textContent=best?t('满足成本限额且基准成本最低的容量为 '+best.mw+' MW。共有 '+policy.feasible_count+' 档通过，需人工复核。',best.mw+' MW minimizes baseline cost within cost limits. '+policy.feasible_count+' sizes pass. Review required.'):t('全部方案均超限，需上报。最低的最差情景 ES 为 ','Escalate. No size passes. Minimum worst ES is ')+cash(policy.lowest_tail.worst_es95)+'.';
+ $('apply').textContent=!best||q===best.mw&&q!==0?t('查看无保护方案','Compare with no cap')+' →':t('查看候选容量','Show candidate')+' · '+best.mw+' MW →';
+ $('apply').disabled=!best&&q===0||best&&best.mw===0&&q===0;
+ $('apply').onclick=()=>{q=best&&q!==best.mw?best.mw:0;render()};
+ const peak=c.hours.reduce((a,b)=>a.gap>=b.gap?a:b);
+ $('peak').textContent=t('平均缺口峰值出现在 ','Peak mean gap at ')+peak.timestamp.slice(-5)+'  ·  '+fmt(peak.gap,1)+' MW   /   '+t('该时段平均电价 ','Mean spot ')+cash(peak.spot)+'/MWh';
+ $('foot').textContent=t('研究用途，未连接交易系统。金额为人民币。保护执行价 ','Research only. No execution. Costs in CNY. Strike ')+cash(cfg.strike)+'/MWh  ·  '+t('保护费 ','Fee ')+cash(cfg.premium)+'/MW/h  ·  v'+D.version;
+ draw();table();
+}
+let layout;
+function draw(){
+ const svg=$('plot'), hours=book[key].hours;
+ const W=svg.clientWidth,H=svg.clientHeight,L=36,R=W-12,B=H-28,T=22;
+ if(W<80)return;
+ const top=Math.max(25,Math.ceil(Math.max(...hours.map(h=>h.p90),...hours.map(h=>h.gap),q)/5)*5);
+ const x=i=>L+i*(R-L)/23,y=v=>B-v*(B-T)/top;
+ layout={L,R,x,y,T,B};
+ const points=(field)=>hours.map((h,i)=>x(i)+','+y(h[field]));
+ const text=(a,b,v,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" font-size="11" fill="#667c91">'+v+'</text>';
+ const line=(x1,y1,x2,y2)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#e3eaf0" />';
+ let html=text(2,12,'MW','start');
+ for(let j=0;j<=5;j++){
+  const v=top*j/5;
+  html+=line(L,y(v),R,y(v))+text(L-9,y(v)+4,fmt(v),'end');
+ }
+ for(const i of W>445?[0,3,6,9,12,15,18,21,23]:[0,4,8,12,16,20,23])html+=text(x(i),H-6,String(i).padStart(2,'0'));
+ html+='<polygon fill="#cfE1fe" opacity=".95" points="'+points('p90').concat(points('p10').reverse()).join(' ')+'"/>';
+ html+='<polyline fill="none" stroke="#235cce" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" points="'+points('gap').join(' ')+'"/>';
+ html+='<path stroke="#dc8224" stroke-width="2" stroke-dasharray="6 5" d="M'+L+' '+y(q)+'H'+R+'"/>';
+ const peak=hours.indexOf(hours.reduce((a,b)=>a.gap>=b.gap?a:b));
+ html+='<circle cx="'+x(peak)+'" cy="'+y(hours[peak].gap)+'" r="5.25" fill="#235cce" stroke="white" stroke-width="2.5"/><g id="marker"></g>';
+ svg.innerHTML=html;
+ svg.setAttribute('aria-label',t('补电缺口，左右箭头查看各小时','Shortfall. Use arrow keys to inspect each hour.'));
+ show(activeHour);
+}
+function show(i){
+ activeHour=i;
+ const tip=$('tip'),marker=$('marker');
+ if(!marker||i===null){tip.style.display='none';if(marker)marker.innerHTML='';return}
+ const h=book[key].hours[i], {x,y,B,T,R}=layout;
+ marker.innerHTML='<path d="M'+x(i)+' '+T+'V'+B+'" stroke="#647d96" stroke-dasharray="3 4"/><circle cx="'+x(i)+'" cy="'+y(h.gap)+'" r="4" fill="#235cce" stroke="white" stroke-width="2"/>';
+ tip.innerHTML='<b>'+h.timestamp.slice(-5)+'</b><br>'+t('平均缺口 ','Mean gap ')+fmt(h.gap,1)+' MW<br>P10–90  '+fmt(h.p10,1)+'–'+fmt(h.p90,1)+' MW<br>'+t('均价 ','Mean spot ')+cash(h.spot)+'/MWh';
+ tip.style.display='block';tip.style.left=Math.max(0,x(i)+tip.offsetWidth+12>R?x(i)-tip.offsetWidth-10:x(i)+10)+'px';
+}
+function table(){
+ const vs=['scenarios','hours','grid'];if(tr)vs.push('esg');if(D.replay&&!shifted)vs.push('replay');
+ $('section').textContent=sections()[view];
+ $('views').innerHTML=vs.map(k=>'<button data-v="'+k+'" aria-pressed="'+(view===k)+'">'+labels()[k]+'</button>').join('');
+ $('views').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;table();$('views').querySelector('[aria-pressed=true]').focus({preventScroll:true})});
+ let header,body,info;
+ if(view==='scenarios'){
+  header=[t('天气情景','Weather'),t('无保护 ES','ES without cap'),t('预计成本','Expected cost'),'VaR 95%','ES 95%',t('超限概率','P(cost > limit)'),t('ES 变化','ES change')];
+  body=cases.map(k=>{const g=book[k].grid, a=g[q];return [k===key,name(k),cash(g[0].es95),cash(a.mean),cash(a.var95),cash(a.es95),ratio(a),delta(a.es95-g[0].es95)]});
+  info=t('金额按日计算，显示到元，限额判断精确到分。逐小时情景使用同一组随机冲击。超限概率统计日成本高于限额的路径占比。','Daily CNY rounded to yuan. Limits use cents. Cases share random shocks. The breach rate counts daily costs strictly above the limit.');
+ }else if(view==='grid'){
+  header=['MW',t('基准均值','Base mean'),t('最差情景','Worst case'),t('最高 ES','Worst ES'),t('剩余额度','Headroom'),t('状态','Status')];
+  body=policy.frontier.map(r=>[r.mw===q,r.mw,cash(r.base_mean),name(r.binding),cash(r.worst_es95),delta(cfg.limit-r.worst_es95),r.worst_es95<=cfg.limit?t('通过','Pass'):t('超限','Breach')]);
+  info=t('容量单位为每小时可按执行价保护的 MW。保护费按全部 24 小时支付。','The selected MW cap applies each hour. The fee is charged for all 24 hours.');
+ }else if(view==='esg'){
+  header=[t('用电计划','Plan'),'MW',t('基准成本','Base cost'),t('最高 ES','Worst ES'),t('最高排放 P95','Worst CO₂e P95'),t('基准碳成本','Base shadow cost'),t('综合成本','Internal total'),t('双限额','Both limits')];
+  const val=x=>x==null?'—':cash(x);
+  body=Object.values(tr.decision.plans).map(p=>[shifted===(p.plan==='shifted'),p.plan==='shifted'?t('移峰','Shifted'):t('原计划','Original'),p.mw??'—',val(p.base_mean),val(p.worst_es95),fmt(p.worst_carbon_p95,2),cash(p.shadow_cost),val(p.internal_total),p.eligible?t('通过','Pass'):t('未通过','Fail')]);
+  info=t('本表锁定各计划的成本候选容量。按所有情景中最高的日成本 ES 和排放 P95 筛选，再按基准日成本与内部碳成本之和排序。单位为元和 tCO₂e。','Each row uses its cost candidate. Filter on the worst cost ES and emissions P95, then rank by baseline cash plus shadow cost. CNY and tCO₂e.');
+ }else if(view==='hours'){
+  header=[t('时间','Time'),t('负荷','Load'),t('风电','Wind'),t('光伏','Solar'),'P10',t('平均缺口','Mean gap'),'P90',t('平均现货价','Mean spot')];
+  body=book[key].hours.map(h=>[false,h.timestamp.slice(-5),...[h.load,h.wind,h.solar,h.p10,h.gap,h.p90,h.spot].map(n=>fmt(n,2))]);
+  if(tr){
+   header.push(t('移峰 MW','Shift MW'),t('排放因子','Grid factor'),'tCO₂e');
+   body.forEach((r,i)=>{const h=book[key].hours[i];r.push(h.shift_mw,h.factor,fmt(h.tco2e,3))});
+  }
+  info=t('以北京时间整点为时段起点。电价为元/MWh，功率为 MW，排放因子为 tCO₂e/MWh。','UTC+08 interval starts. CNY/MWh for price, MW for power and tCO₂e/MWh for grid factors.');
+ }else{
+  header=['MW',t('结算成本','Settlement'),t('基准 VaR','Base VaR'),t('超过 VaR','Above VaR'),t('超过日限额','Over limit')];
+  const yn=v=>v?t('是','Yes'):t('否','No');
+  body=D.replay.map(r=>[r.mw!==0,r.mw,cash(r.realized_cny),cash(r.base_var95),yn(r.above_var),yn(r.over_budget)]);
+  info=t('复盘锁定事前候选容量，与滑块无关。无合规方案时仅显示无保护结算。单日结果不能验证模型准确性。','Replay uses the original candidate, independent of the slider. Only unprotected cost is shown if infeasible. One day cannot validate a model.');
+ }
+ $('ledger').innerHTML='<thead><tr>'+header.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(([highlight,...items])=>'<tr class="'+(highlight?'current':'')+'">'+items.map(i=>'<td>'+i+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('summary').textContent=info;
+ $('download').setAttribute('aria-label',t('导出当前表格 CSV','Export current table as CSV'));
+}
+$('download').onclick=()=>{
+ const format=s=>'"'+s.replaceAll('"','""')+'"';
+ const data=[...$('ledger').rows].map(r=>[D.day,view==='esg'?'':(shifted?'shifted':'original'),view==='hours'?name(key):'',view==='scenarios'?q:'',...[...r.cells].map(c=>c.textContent)]);
+ for(const [i,k] of ['day','load_plan','weather_filter','selected_mw'].entries())data[0][i]=k;
+ const csv=data.map(r=>r.map(x=>format(String(x))).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download='AtmosQuant-'+D.day+'-'+view+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('lang').onclick=()=>{english=!english;render()};
+$('size').oninput=e=>{q=Number(e.target.value);render()};
+$('plot').onpointermove=e=>{
+ const mx=e.clientX-$('plot').getBoundingClientRect().left;
+ show(Math.min(23,Math.max(0,Math.round(23*(mx-layout.L)/(layout.R-layout.L)))));
+};
+$('plot').onpointerleave=$('plot').onblur=()=>show(null);
+$('plot').onkeydown=e=>{
+ if(e.key==='Escape')show(null);
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();show(activeHour===null?0:Math.min(23,Math.max(0,activeHour+(e.key==='ArrowLeft'?-1:1))));
+ }
+};
+window.addEventListener('resize',draw);
+render();
+</script>
+</body>
+</html>
