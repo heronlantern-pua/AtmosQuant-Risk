@@ -125,7 +125,7 @@ footer a{white-space:nowrap}
 <main class="wrap">
 <section class="intro row">
 <div><h1 data-zh="次日补电风险" data-en="Day-ahead procurement risk"></h1>
-<div class="context"><span class="tag" id="source"></span><span id="day"></span><i class="dot"></i><span id="paths"></span></div></div>
+<div class="context"><span class="tag" id="source"></span><span id="day"></span><i class="dot"></i><span id="paths"></span></div><div style="margin-top:8px"><a id="observed" style="font-size:13px;font-weight:650;color:#006e64" href="https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html" target="_blank" rel="noreferrer" data-zh="查看 1,461 天历史电价与碳排放回测 ↗" data-en="Explore 1,461 days of prices and emissions ↗"></a></div></div>
 <div class="cases" id="cases" role="group"></div>
 </section>
 <section class="metrics" id="metrics" aria-live="polite"></section>
@@ -233,6 +233,7 @@ $('switch').onclick=()=>loadPlan(!shifted);
 function render(){
  document.documentElement.lang=english?'en':'zh-CN';
  document.title='AtmosQuant Risk · '+t('次日补电风险','Day-ahead procurement risk');
+ $('observed').href='https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang='+(english?'en':'zh');
  document.querySelectorAll('[data-zh]').forEach(e=>e.textContent=english?e.dataset.en:e.dataset.zh);
  $('lang').textContent=t('EN','中文');
  $('source').textContent=D.source==='synthetic'?t('合成样例','Synthetic demo'):t('导入数据','Imported CSV');
