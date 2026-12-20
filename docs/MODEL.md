@@ -1,5 +1,7 @@
 # Model specification and boundaries
 
+This page describes the synthetic CNY experiment. The separate [DK1 study](FIELD-STUDY.md) uses historical hourly measurements, EUR prices and grid emissions.
+
 [Overview](../README.md) · [中文说明](GUIDE-ZH.md) · [Operations](OPERATIONS.md)
 
 An electricity retailer has 24 hourly purchases to plan. The financial decision is one uniform hourly cap volume. The operating decision is whether to use a pre-approved demand schedule. Weather affects both decisions through the same physical balance. Each weather case has a conditional distribution. The model assigns no probability to the cases themselves.
