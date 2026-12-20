@@ -111,12 +111,16 @@ footer a{white-space:nowrap}
 #plans button[aria-pressed=true]{color:#fff;background:#097f77}
 @media(max-width:950px){.carbonGrid{grid-template-columns:repeat(2,1fr)}.carbonGrid>div:nth-child(3){padding:0;border:0}.transitionRow,.trFoot{align-items:flex-start;flex-direction:column;gap:7px}}
 @media(max-width:580px){.carbonGrid{gap:12px}.carbonGrid strong{font-size:16px}.carbonGrid>div+div{padding-left:8px}.carbonGrid .muted,.carbonGrid h3{font-size:11px}.climate{padding:14px}}
+#platform{font-size:13px;color:#b6f2ec;text-decoration:none;white-space:nowrap;padding:10px 4px}
+#platform:hover,#platform:focus-visible{text-decoration:underline}
+@media(max-width:540px){.brand span{display:none}.actions{gap:6px}.brand{font-size:16px;gap:4px}.brand svg{width:27px}.actions button{padding:7px 9px}#platform{font-size:12px}}
+@media(max-width:365px){.brand svg{display:none}.actions{gap:3px}.actions button{padding:7px}}
 </style>
 </head>
 <body>
 <header><nav>
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M4 27 16 7l7 12 5-8 9 16" stroke="#93eee2"/><path d="M4 33h21c6 0 5-8 0-8-2 0-3 1-4 2M10 27h6" stroke="white"/></svg>AtmosQuant <span>Risk</span></div>
-<div class="actions"><button id="lang">EN</button><button id="download" class="accent" aria-label="导出 CSV"><svg viewBox="0 0 24 24" class="ico"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="caption" data-zh="导出 CSV" data-en="Export CSV"></span></button></div>
+<div class="actions"><a id="platform" href="https://heronlantern-pua.github.io/AtmosQuant/" rel="noreferrer">← 总平台</a><button id="lang">EN</button><button id="download" class="accent" aria-label="导出 CSV"><svg viewBox="0 0 24 24" class="ico"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span class="caption" data-zh="导出 CSV" data-en="Export CSV"></span></button></div>
 </nav></header>
 <main class="wrap">
 <section class="intro row">
@@ -297,7 +301,19 @@ function show(i){
  tip.innerHTML='<b>'+h.timestamp.slice(-5)+'</b><br>'+t('平均缺口 ','Mean gap ')+fmt(h.gap,1)+' MW<br>P10–90  '+fmt(h.p10,1)+'–'+fmt(h.p90,1)+' MW<br>'+t('均价 ','Mean spot ')+cash(h.spot)+'/MWh';
  tip.style.display='block';tip.style.left=Math.max(0,x(i)+tip.offsetWidth+12>R?x(i)-tip.offsetWidth-10:x(i)+10)+'px';
 }
+// The hub knows the public fixture only. Never forward local data or settings.
+const sharedDay=D.source==='synthetic' && tr &&
+ Object.entries({paths:1000,seed:1729,limit:300000,strike:560,premium:27,wind:24,solar:18,cooling:1.5,slope:16})
+ .every(([k,v])=>cfg[k]===v) && tr.settings.budget===230 && tr.settings.shadow===95 && tr.settings.incentive===80;
+function platformLink(){
+ const home=$('platform');
+ home.textContent=t('← 总平台','← Platform');
+ const options=new URLSearchParams({case:key,mw:q,plan:shifted?'shifted':'original',lang:english?'en':'zh'});
+ home.href='https://heronlantern-pua.github.io/AtmosQuant/'+(sharedDay?'#'+(view==='esg'?'esg':'risk')+'?'+options:'');
+ home.title=sharedDay?t('在总平台查看同一方案','See this case on the platform'):t('打开公开样例，不传数据','Open the public example, no data transferred');
+}
 function table(){
+ platformLink();
  const vs=['scenarios','hours','grid'];if(tr)vs.push('esg');if(D.replay&&!shifted)vs.push('replay');
  $('section').textContent=sections()[view];
  $('views').innerHTML=vs.map(k=>'<button data-v="'+k+'" aria-pressed="'+(view===k)+'">'+labels()[k]+'</button>').join('');
@@ -355,8 +371,20 @@ $('plot').onkeydown=e=>{
   e.preventDefault();show(activeHour===null?0:Math.min(23,Math.max(0,activeHour+(e.key==='ArrowLeft'?-1:1))));
  }
 };
+function openCase(){
+ if(sharedDay){
+  const incoming=new URLSearchParams(location.hash.slice(1));
+  if(cases.includes(incoming.get('case')))key=incoming.get('case');
+  if(/^(?:[0-9]|1[0-9]|2[0-4])$/.test(incoming.get('mw')))q=+incoming.get('mw');
+  english=incoming.get('lang')==='en';
+  view=incoming.get('view')==='esg'?'esg':'scenarios';
+  activeHour=null;
+  loadPlan(incoming.get('plan')==='shifted');
+ }else render();
+}
 window.addEventListener('resize',draw);
-render();
+window.addEventListener('hashchange',openCase);
+openCase();
 </script>
 </body>
 </html>

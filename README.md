@@ -1,5 +1,11 @@
 # AtmosQuant-Risk
 
+[← AtmosQuant 总平台 · Weather & finance](https://heronlantern-pua.github.io/AtmosQuant/) · [Main repository](https://github.com/heronlantern-pua/AtmosQuant) · [Joint review guide](https://github.com/heronlantern-pua/AtmosQuant/blob/main/INTEGRATION.md)
+
+Open the [20 MW stress test](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=en&view=esg). Switch the demand plan and follow **← Platform** to examine the same public case alongside the weather and the separate ETF study. The Python [bridge](https://github.com/heronlantern-pua/AtmosQuant/blob/main/bridge.py) imports this repository's simulation engine and builds a local SQLite review file.
+
+从[天气页面](https://heronlantern-pua.github.io/AtmosQuant/)选择复合压力，再看电力风控与碳预算。两个演示之间只传递公开样例的情景、容量、用电方案、页面与语言。私有输入保留在本地。
+
 **Weather-driven power procurement, carbon budgets and ESG controls in Python**
 
 [Live demo](https://heronlantern-pua.github.io/AtmosQuant-Risk/) · [中文说明](docs/GUIDE-ZH.md) · [Model](docs/MODEL.md) · [Operating guide](docs/OPERATIONS.md) · [Tests](https://github.com/heronlantern-pua/AtmosQuant-Risk/actions/workflows/checks.yml)
