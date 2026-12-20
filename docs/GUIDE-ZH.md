@@ -12,6 +12,22 @@
 
 用 Python 3.12 在项目根目录运行 `python -m risk.observed --fetch --check`。真实响应和逐日账本留在本地。复核时运行 `python -m risk.observed --out runs/cached --check` 即可使用缓存。
 
+## 用 Python 和 SQL 核对风险准备金
+
+2023 年，360 天窗口一次都没有超限，但每天平均预留约 16.68 万欧元，60 天窗口约 8.77 万欧元。为了同时衡量资金闲置和准备金不足，[年度报告](COVERAGE.md) 列出超限次数及 95% 分位数损失。每少预留 1 欧元，损失计 0.95，每多留 1 欧元，损失计 0.05。这是比较预测的评分，不能直接当作财务支出。
+
+在项目根目录运行 `python -m risk.coverage`，无需下载原始数据。[Python](../risk/coverage.py) 核对每月天数、成本和排放汇总，[SQLite](../risk/coverage.sql) 生成风险排序及年度移峰对照。用 SQLite 打开 `runs/coverage/coverage.sqlite`，按年查看成本和排放是否同向变化。
+
+```sql
+SELECT year, days, co2_days, ROUND(eur_per_day, 2) AS cost_change,
+       ROUND(tonnes_per_complete_day, 4) AS co2_change, both_days
+FROM annual_shift ORDER BY year;
+```
+
+2022 年，移峰后日均节省约 858 欧元，但碳数据完整日的日均排放增加约 0.1123 吨。成本统计保留所有 1,461 天，排放和双降占比只使用 1,459 个完整日。
+
+在生成逐日账本后运行 `python -m risk.coverage --daily runs/history/daily.csv --out runs/audit`。程序会核对 30 天滞后，并对具有完整历史窗口的日期重新计算准备金。`episodes.csv` 记录连续超限，`persistence.csv` 比较前一日是否超限时次日的超限频率，`outcomes.csv` 按风速组列出降成本和减排组合。最长的 360 天窗口超限事件为 2022 年 3 月 1 至 9 日，其中有 8 个低风速日。这一统计描述历史上的共同出现情况，无法单独证明因果关系。再次运行时用 `--out` 指定新目录。
+
 ## 原有人民币合成压力测试
 
 [项目首页](../README.md) · [模型推导](MODEL.md) · [数据和部署](OPERATIONS.md) · [多次复算结果](stability.csv)
