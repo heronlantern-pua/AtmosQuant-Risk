@@ -1,6 +1,14 @@
 # AtmosQuant-Risk
 
-[Research diagram](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/research-flow.webp) · [Historical replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Field study](docs/FIELD-STUDY.md) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md) · [ETF companion](https://heronlantern-pua.github.io/AtmosQuant/history.html?lang=en)
+**[Explore the results](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=en#power)** · [Power replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Research diagram](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/research-flow.webp) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md)
+
+How much cash should a power buyer set aside? We replayed 1,461 days of prices and generation in western Denmark. A reserve based on the 95th percentile of the past 360 available bills fell short on **193 days (13.21%)**, well above the intended 5%.
+
+[![On low-wind days 150 of 443 bills exceeded the 360-day reserve, rising to 164 with a 60-day window. On other days the count fell from 43 to 26.](docs/power-results.svg)](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=en#power)
+
+The shorter window removed only three breaches overall. The total masks a shift of **14 more** breaches on low-wind days and **17 fewer** on other days. We grouped days by realised wind, which was unknown when the reserve was set.
+
+[Switch the lookback](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=en#power) · [Inspect wind groups](docs/observed.json) · [Review the calendar and units](docs/FIELD-STUDY.md)
 
 ## What happens when demand moves?
 
@@ -112,6 +120,8 @@ At 10,000 paths, seed 1732 puts the 21 MW cost tail at ¥300,710.55, ¥710.55 ov
 [Run the five seeds in the browser](https://heronlantern-pua.github.io/AtmosQuant/#risk?case=joint&mw=21&plan=shifted&lang=en) or inspect the [20 rows](docs/stability.csv). The dashboard in this repository shows the single reference run, including an illustrative meter replay for the original schedule.
 
 ## Reproduce the figures
+
+Place this repository next to [AtmosQuant](https://github.com/heronlantern-pua/AtmosQuant). From this directory run `python ../AtmosQuant/docs/build_results.py --risk . --check` to verify both README charts and the result page without network access.
 
 Use Python 3.12 from the repository root. The default experiment uses only the standard library and bundled files.
 
