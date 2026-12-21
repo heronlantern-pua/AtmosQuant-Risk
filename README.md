@@ -1,12 +1,14 @@
 # AtmosQuant-Risk
 
-[Historical replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Field study](docs/FIELD-STUDY.md) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md) · [ETF companion](https://heronlantern-pua.github.io/AtmosQuant/history.html?lang=en)
+[Research diagram](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/research-flow.webp) · [Historical replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Field study](docs/FIELD-STUDY.md) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md) · [ETF companion](https://heronlantern-pua.github.io/AtmosQuant/history.html?lang=en)
 
 ## What happens when demand moves?
 
-The [three-ETF study](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/COMPARISON.md) asks whether weather improves a return forecast. Here a hot, still, cloudy day changes procurement exposure directly. The two studies use different inputs. No ETF signal enters the power model.
+The [ETF study](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/COMPARISON.md) found little evidence that Shenzhen weather improved return forecasts. A power buyer has a more direct exposure. When solar generation falls short at noon, the buyer has to purchase the difference. What happens if customers have just agreed to move some of their evening demand to noon?
 
-In the synthetic joint stress case, shifting 12 MWh lowers the 95th percentile of incremental emissions by **4.96 tCO₂e**. It also raises the average cost in the most expensive 5% of paths by **CNY 1,365.14**. The cap is fixed at 20 MW for both runs, with 1,000 paired paths and seed 1729.
+In a [historical replay of western Denmark](docs/FIELD-STUDY.md), moving 12 MWh a day in 2022 saved an average of €858 per day but increased estimated CO₂ by 112 kg per complete day. In 2023 the same schedule cut both measures. Those two years illustrate why the dashboard checks costs and emissions separately. Neither calculation takes an ETF forecast as input.
+
+In a separate, synthetic CNY contract, we combined heat, low wind and weak sunlight. Shifting 12 MWh lowers the 95th percentile of incremental emissions by **4.96 tCO₂e**. It also raises the average cost in the most expensive 5% of paths by **CNY 1,365.14**. The cap is fixed at 20 MW for both runs, with 1,000 paired paths and seed 1729.
 
 | Load schedule | Cost ES95 (CNY) | Emissions P95 (tCO₂e) |
 | --- | ---: | ---: |
@@ -41,11 +43,16 @@ Choose case `base|heat|calm|cloud|joint`, plan `original|shifted` and an integer
 
 ## Four years of daily procurement tests
 
-A retailer that set a 95% reserve using the previous 360 available daily bills ran over budget on **193 of 1,461 test days**. Low-wind days accounted for 150 of those breaches. Shortening the window to 60 days helped in 2021 but produced more breaches in 2022, 2023 and 2024.
+A retailer that set a 95% reserve using the previous 360 available daily bills ran over budget on **193 of 1,461 test days**. The reserve fell short on **150 of 443 low-wind days (33.9%)** and **43 of the other 1,018 days (4.2%)**. The wind classification uses measurements from the delivery day, so it can only explain the pattern afterwards. Shortening the window to 60 days helped in 2021 but produced more breaches in 2022, 2023 and 2024.
 
 This replay uses 52,608 hours of Danish electricity prices, consumption and wind and solar production, joined to hourly carbon declarations and daily ERA5 weather. The portfolio and shift schedule are hypothetical. The [method](docs/FIELD-STUDY.md) shows why a cheaper schedule in 2022 also increased estimated grid emissions.
 
+<details>
+<summary>View the four-year power replay and wind breakdown</summary>
+
 [![DK1 reserve coverage, schedule comparison and wind breakdown](docs/history-en.jpg)](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en)
+
+</details>
 
 Run the historical study from the repository root with Python 3.12. The first command downloads the inputs. The second uses the same cache offline.
 
@@ -72,7 +79,12 @@ A retailer can move 12 MWh of demand from the evening to midday. That saves CNY 
 
 The example uses a synthetic 24-hour schedule. Change the cap size in the [dashboard](https://heronlantern-pua.github.io/AtmosQuant-Risk/) to see which costs move. Change the schedule to see how purchases and emissions move together.
 
+<details>
+<summary>View the hourly purchases and both schedules at 20 MW</summary>
+
 [![Full dashboard with the 20 MW cap, hourly shortfall and both schedules](docs/dashboard-en.jpg)](docs/dashboard-en.jpg)
+
+</details>
 
 ## How much room is left at 20 MW?
 
