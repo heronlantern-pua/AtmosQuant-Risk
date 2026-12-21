@@ -1,0 +1,56 @@
+{
+  "context": "Flask test client and synthetic 24-hour schedule only",
+  "requests": [
+    {
+      "path": "/healthz",
+      "status": 200
+    },
+    {
+      "path": "/api/v1",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/backtest",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/study",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/risk?mode=sample&mw=25",
+      "status": 400
+    },
+    {
+      "path": "/api/v1/risk?mode=sample&case=joint&mw=20&plan=original",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/risk?mode=sample&case=joint&mw=20&plan=shifted",
+      "status": 200
+    }
+  ],
+  "estimates": {
+    "original": {
+      "tail_cny": 298111.66,
+      "p95_tco2e": 231.9579,
+      "shift_mwh": 0,
+      "paths": 1000,
+      "seed": 1729
+    },
+    "shifted": {
+      "tail_cny": 299476.8,
+      "p95_tco2e": 226.9979,
+      "shift_mwh": 12.0,
+      "paths": 1000,
+      "seed": 1729
+    }
+  },
+  "invalid_schedules_rejected": {
+    "withdrawn_consent": "Shift exceeds enrolled capacity at 2026-07-15T18:00",
+    "essential_load": "Protected load at risk at 2026-07-15T18:00",
+    "energy_balance": "Daily demand must be conserved"
+  },
+  "status": "REVIEW",
+  "execution": false
+}

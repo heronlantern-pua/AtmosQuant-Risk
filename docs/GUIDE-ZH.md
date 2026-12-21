@@ -1,5 +1,13 @@
 # 天象量化 · 次日补电风险、碳预算与 ESG
 
+## 从 ETF 预测到购电风控
+
+[主项目的三只 ETF 实验](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/README.zh-CN.md)没有发现稳定的预测增益。这里另问一个可检验的问题。高温、弱风、低光照同时出现时，移峰会怎样影响补电成本和排放？两个模块分别使用各自的数据，ETF 信号不进入购电决策。
+
+在 20 MW 上限、1,000 条配对模拟路径、随机种子 1729 的合成场景里，移峰 12 MWh 后，增购电力排放的第 95 百分位从 231.9579 降至 226.9979 tCO₂e，最贵 5% 情景的平均成本从 298,111.66 升至 299,476.80 元。五场景评估要求人工复核。
+
+[联测脚本](../verify_controls.py)使用临时 SQLite 库和 Flask 测试客户端，复核 [7 个接口用例和 3 个不合规方案](control-checks.json)。将两个项目放在同一父目录下，在本项目根目录运行 `python -m pip install -r ../AtmosQuant/requirements.txt` 和 `python verify_controls.py ../AtmosQuant`。试点表仅提供[空白模板和验收口径](PILOT.md)，没有企业部署、评级或实际减排结论。
+
 ## 用实际电网数据回看四年采购风险
 
 [历史回放](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html) · [月度表](months.csv) · [计算方法](FIELD-STUDY.md) · [深圳 ETF 长期检验](https://heronlantern-pua.github.io/AtmosQuant/history.html)

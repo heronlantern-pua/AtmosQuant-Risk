@@ -1,0 +1,1 @@
+site_code,delivery_date,decision_cutoff,model_version,source_version,consent_check,protected_load_check,balance_check,baseline_bill,alternative_bill,currency,baseline_kgco2,alternative_kgco2,carbon_complete,daily_reserve,exception_reason,reviewer_role,reviewed_at,decision
