@@ -1,10 +1,14 @@
 # 天象量化 · 次日补电风险、碳预算与 ESG
 
+[两个项目的研究逻辑原图](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/research-flow.webp) · [英文项目摘要](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/AtmosQuant_Project_Summary.pdf) · [移峰模拟](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=zh&view=esg)
+
 ## 从 ETF 预测到购电风控
 
-[主项目的三只 ETF 实验](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/README.zh-CN.md)没有发现稳定的预测增益。这里另问一个可检验的问题。高温、弱风、低光照同时出现时，移峰会怎样影响补电成本和排放？两个模块分别使用各自的数据，ETF 信号不进入购电决策。
+[三只 ETF 的对照实验](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/README.zh-CN.md)没有发现天气能稳定改善收益预测。换成售电公司，风速和日照直接影响发电量。假设用户已经同意把部分晚间用电移到中午，碰上阴天，原本指望光伏覆盖的用电缺口要花多少钱补上？
 
-在 20 MW 上限、1,000 条配对模拟路径、随机种子 1729 的合成场景里，移峰 12 MWh 后，增购电力排放的第 95 百分位从 231.9579 降至 226.9979 tCO₂e，最贵 5% 情景的平均成本从 298,111.66 升至 299,476.80 元。五场景评估要求人工复核。
+我们用丹麦西部的历史电价和发电量做了回测。2022 年，每天移峰 12 MWh，模拟电费平均少了 858 欧元，购电产生的估算排放却每天多了 112 公斤二氧化碳。2023 年，同样的安排让两项指标都下降了。购电模型单独计算成本和排放，不使用 ETF 预测值。
+
+另一个实验用人民币计价，模拟高温、弱风和低光照同时发生的一天。固定 20 MW 的价格保护容量，用随机种子 1729 生成 1,000 条配对路径。移峰 12 MWh 后，增购电力排放的第 95 百分位从 231.9579 降至 226.9979 tCO₂e，最贵 5% 情景的平均成本从 298,111.66 升至 299,476.80 元。五场景评估要求人工复核。
 
 [联测脚本](../verify_controls.py)使用临时 SQLite 库和 Flask 测试客户端，复核 [7 个接口用例和 3 个不合规方案](control-checks.json)。将两个项目放在同一父目录下，在本项目根目录运行 `python -m pip install -r ../AtmosQuant/requirements.txt` 和 `python verify_controls.py ../AtmosQuant`。试点表仅提供[空白模板和验收口径](PILOT.md)，没有企业部署、评级或实际减排结论。
 
@@ -14,9 +18,16 @@
 
 使用丹麦西部 DK1 区域 2019–2024 年的 52,608 小时电价、负荷和风光出力，按区域规模的 1% 构造假设采购组合。2021 年起，每天只使用截至 30 天前的账单估算风险。360 天窗口的成本风险线在 1,461 天内被突破 193 次，60 天窗口为 190 次。两者都明显偏离名义 5% 的超限率。
 
+按 2019 至 2020 年比隆附近的日均风速下四分位数（3.23 米/秒）分组，360 天窗口在 443 个低风速日中有 150 天超限（33.9%），其余 1,018 天中有 43 天超限（4.2%）。这里用的是交付当天的风速，只能事后归类。[分组数据](observed.json)
+
 评估移峰时，每天把晚间的 12 MWh 转到中午，扣除 96 欧元补偿，日均采购成本下降约 466 欧元。排放计算采用 Energinet 的最终电网平均因子，测试期剔除两天缺失值后，有 611 天同时降成本和降排放。区域数据无法代替企业电表、授权文件或真实合同。该案例仅计算新增购电带来的二氧化碳排放。
 
+<details>
+<summary>展开查看历史回放中的成本与碳排放</summary>
+
 [![成本超限与碳排放摘要](history-zh.jpg)](history-zh.jpg)
+
+</details>
 
 用 Python 3.12 在项目根目录运行 `python -m risk.observed --fetch --check`。真实响应和逐日账本留在本地。复核时运行 `python -m risk.observed --out runs/cached --check` 即可使用缓存。
 
@@ -46,7 +57,12 @@ FROM annual_shift ORDER BY year;
 
 本项目让两类措施接受同一组气象冲击。**价格保护**影响实际补电的付款方式，**用户自愿移峰**改变购电发生的时段。每次调整后，页面同步检查最贵的 5% 模拟日平均成本和排放的第 95 百分位。
 
+<details>
+<summary>展开查看 20 MW 价格保护下的移峰方案</summary>
+
 ![复合天气下的移峰方案和成本碳预算检查](dashboard-zh.jpg)
+
+</details>
 
 ## 复现一次采购评审
 
