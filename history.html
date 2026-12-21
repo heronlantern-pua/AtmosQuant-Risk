@@ -32,7 +32,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 26px;margin-top:21px;font
 <body>
 <header><nav>
 <a class="mark" href="./"><svg width="35" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle fill="#ffac44" cx="25" cy="12" r="8"/><path d="M3 28 14 9 23 24 30 14 38 28" fill="none" stroke="#0c8077" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 34H24Q34 34 29 29 M11 27H16" fill="none" stroke="#15364c" stroke-width="3" stroke-linecap="round"/></svg>AtmosQuant</a>
-<div class="navGroup"><a id="home" href="./"></a><a id="other"></a><button id="language" type="button"></button></div>
+<div class="navGroup"><a id="home" href="./"></a><a id="other"></a><a id="forecastConsole"></a><button id="language" type="button"></button></div>
 </nav></header>
 <main id="report"></main>
 <noscript>请开启 JavaScript 查看历史统计。 Please enable JavaScript to view this report.</noscript>
@@ -140,6 +140,8 @@ function render(){
  document.documentElement.lang=en?'en':'zh-CN';
  $('language').textContent=t('EN','中文');
  $('home').textContent=t('项目首页','Dashboard');
+ $('forecastConsole').textContent=t('次日预报与风控','Forecast & risk');
+ $('forecastConsole').href='https://heronlantern-pua.github.io/AtmosQuant/service.html?lang='+t('zh','en');
  $('other').textContent=otherTitle();
  $('other').href='https://heronlantern-pua.github.io/'+otherRepo+'/history.html?lang='+t('zh','en');
  $('report').innerHTML=report();

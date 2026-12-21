@@ -2,6 +2,21 @@
 
 [Historical replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Field study](docs/FIELD-STUDY.md) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md) · [ETF companion](https://heronlantern-pua.github.io/AtmosQuant/history.html?lang=en)
 
+## Day-ahead service
+
+[Weather and risk console](https://heronlantern-pua.github.io/AtmosQuant/service.html?lang=en) · [Flask adapter](risk/service.py) · [Integration guide](https://github.com/heronlantern-pua/AtmosQuant/blob/main/SERVICE.md)
+
+```sh
+python -m pip install .
+python -m risk.service
+# In a second terminal
+curl 'http://127.0.0.1:8081/api/v1/risk?mode=sample&case=joint&plan=original&mw=20'
+```
+
+The standalone service runs the bundled 24-hour example. In the combined Flask app, add `mode=forecast&city=shenzhen` in place of `mode=sample` to replace temperature, 80 m wind and hourly irradiance with the next local day's forecasts. Contract prices, supply, demand, flexibility and grid factors remain hypothetical. The adapter refuses incomplete days and never switches to example weather on a forecast error.
+
+Choose case `base|heat|calm|cloud|joint`, plan `original|shifted` and an integer cap of 0–24 MW. Costs are CNY and emissions are tCO₂e. The selected row and the five-case review have different scopes. The review searches **all** cap sizes under a CNY 300,000 ES95 limit and a 230 tCO₂e P95 budget. Each arm uses 1,000 paired paths per case, seed 1729. No orders are placed. The following historical replay is a separate study.
+
 ## Four years of daily procurement tests
 
 A retailer that set a 95% reserve using the previous 360 available daily bills ran over budget on **193 of 1,461 test days**. Low-wind days accounted for 150 of those breaches. Shortening the window to 60 days helped in 2021 but produced more breaches in 2022, 2023 and 2024.
