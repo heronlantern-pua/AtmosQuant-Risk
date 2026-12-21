@@ -1,6 +1,14 @@
 # 天象量化 · 次日补电风险、碳预算与 ESG
 
-[两个项目的研究逻辑原图](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/research-flow.webp) · [英文项目摘要](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/AtmosQuant_Project_Summary.pdf) · [移峰模拟](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=zh&view=esg)
+**[查看交互结果](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=zh#power)** · [两个项目的研究逻辑原图](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/research-flow.webp) · [英文项目摘要](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/AtmosQuant_Project_Summary.pdf) · [移峰模拟](https://heronlantern-pua.github.io/AtmosQuant-Risk/#case=joint&mw=20&plan=shifted&lang=zh&view=esg)
+
+## 窗口缩短后，哪些日期更容易超限？
+
+把 360 天账单窗口缩短到 60 天，1,461 天中准备金不足的天数从 193 天降到 190 天。分组后，443 个低风速日中超限次数从 **150 次增至 164 次**，其余 1,018 天则从 **43 次降到 26 次**。只看总体会忽略两个方向相反的变化。
+
+[![深色为 360 天窗口，绿色为 60 天窗口。虚线是 5% 的预期超限率。](power-results.svg)](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=zh#power)
+
+[切换准备金窗口](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=zh#power) · [按年份查看移峰结果](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=zh&year=2022#power) · [核对分组数据](observed.json)
 
 ## 从 ETF 预测到购电风控
 

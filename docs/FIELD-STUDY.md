@@ -21,6 +21,16 @@ In 2023 the long window produced no breaches. Its high reserves still incurred a
 
 **Weather.** The 25th percentile of daily mean 10 m wind speed near Billund in 2019–2020 was 3.23 m/s. On 443 later days at or below that threshold the mean bill was €69,495. The other 1,018 days averaged €20,072. Low-wind days accounted for 150 of 193 long-window breaches. This retrospective split helps identify a concentration of risk. It does not provide a signal known before delivery or establish causality.
 
+### Which days were more exposed under a shorter lookback?
+
+| Wind group | Days | Above the 360-day reserve | Above the 60-day reserve | Change in count |
+| --- | ---: | ---: | ---: | ---: |
+| At or below 3.23 m/s | 443 | 150 (33.86%) | 164 (37.02%) | +14 |
+| Above 3.23 m/s | 1,018 | 43 (4.22%) | 26 (2.55%) | −17 |
+| All days | 1,461 | 193 (13.21%) | 190 (13.00%) | −3 |
+
+Each percentage uses its own group size. The difference in counts is a net change. It does not identify which individual dates switched status. [Compare the two windows](https://heronlantern-pua.github.io/AtmosQuant/docs/results.html?lang=en#power) or inspect the low and other groups in [observed.json](observed.json).
+
 ## A cheaper hour can carry more carbon
 
 The portfolio represents 1% of regional gross consumption and 1% of reported wind and solar output. Each hour it buys the positive remaining gap at the day-ahead price. Surplus has no resale credit. Negative prices are retained, including 781 negative-price hours during testing. The calculation values realised quantities at reference prices. An actual retailer also faces imbalance costs, tariffs and contract terms.

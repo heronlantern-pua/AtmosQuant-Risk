@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 398" width="960" height="398" font-family="Arial,Helvetica,sans-serif" role="img">
+<title>Share of days exceeding the reserve by wind regime and lookback period</title>
+<rect width="960" height="398" fill="#fbfcfa"/>
+<text x="30" y="35" font-size="15" fill="#007765" font-weight="700" text-anchor="start">WESTERN DENMARK    /    2021 – 2024</text>
+<text x="30" y="73" font-size="28" fill="#122e40" font-weight="700" text-anchor="start">Days above the purchase reserve</text>
+<text x="930" y="36" font-size="17" fill="#486170" font-weight="400" text-anchor="end">95th percentile of prior bills</text>
+<line x1="595" y1="66" x2="619" y2="66" stroke="#122e40" stroke-width="10" stroke-dasharray="none"/>
+<text x="629" y="72" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">360 days</text>
+<line x1="775" y1="66" x2="799" y2="66" stroke="#007765" stroke-width="10" stroke-dasharray="none"/>
+<text x="809" y="72" font-size="17" fill="#007765" font-weight="600" text-anchor="start">60 days</text>
+<line x1="218" y1="112" x2="218" y2="310" stroke="#dce5e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="218" y="336" font-size="16" fill="#486170" font-weight="400" text-anchor="middle">0%</text>
+<line x1="348" y1="112" x2="348" y2="310" stroke="#dce5e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="348" y="336" font-size="16" fill="#486170" font-weight="400" text-anchor="middle">10%</text>
+<line x1="478" y1="112" x2="478" y2="310" stroke="#dce5e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="478" y="336" font-size="16" fill="#486170" font-weight="400" text-anchor="middle">20%</text>
+<line x1="608" y1="112" x2="608" y2="310" stroke="#dce5e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="608" y="336" font-size="16" fill="#486170" font-weight="400" text-anchor="middle">30%</text>
+<line x1="738" y1="112" x2="738" y2="310" stroke="#dce5e7" stroke-width="1" stroke-dasharray="none"/>
+<text x="738" y="336" font-size="16" fill="#486170" font-weight="400" text-anchor="middle">40%</text>
+<text x="30" y="158" font-size="21" fill="#122e40" font-weight="700" text-anchor="start">Low wind</text>
+<text x="30" y="183" font-size="17" fill="#486170" font-weight="400" text-anchor="start">443 days</text>
+<line x1="218" y1="151" x2="658.1800000000001" y2="151" stroke="#122e40" stroke-width="21" stroke-dasharray="none"/>
+<text x="760" y="158" font-size="19" fill="#122e40" font-weight="700" text-anchor="start">33.86%</text>
+<text x="930" y="158" font-size="17" fill="#486170" font-weight="400" text-anchor="end">150 days</text>
+<line x1="218" y1="186" x2="699.26" y2="186" stroke="#007765" stroke-width="21" stroke-dasharray="none"/>
+<text x="760" y="193" font-size="19" fill="#007765" font-weight="700" text-anchor="start">37.02%</text>
+<text x="930" y="193" font-size="17" fill="#486170" font-weight="400" text-anchor="end">164 days</text>
+<text x="30" y="264" font-size="21" fill="#122e40" font-weight="700" text-anchor="start">Other days</text>
+<text x="30" y="289" font-size="17" fill="#486170" font-weight="400" text-anchor="start">1,018 days</text>
+<line x1="218" y1="257" x2="272.90999999999997" y2="257" stroke="#122e40" stroke-width="21" stroke-dasharray="none"/>
+<text x="760" y="264" font-size="19" fill="#122e40" font-weight="700" text-anchor="start">4.22%</text>
+<text x="930" y="264" font-size="17" fill="#486170" font-weight="400" text-anchor="end">43 days</text>
+<line x1="218" y1="292" x2="251.2" y2="292" stroke="#007765" stroke-width="21" stroke-dasharray="none"/>
+<text x="760" y="299" font-size="19" fill="#007765" font-weight="700" text-anchor="start">2.55%</text>
+<text x="930" y="299" font-size="17" fill="#486170" font-weight="400" text-anchor="end">26 days</text>
+<line x1="283" y1="116" x2="283" y2="310" stroke="#af4925" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="283" y="107" font-size="16" fill="#af4925" font-weight="600" text-anchor="middle">5% target</text>
+<text x="30" y="378" font-size="17" fill="#486170" font-weight="400" text-anchor="start">Low wind = daily mean at or below 3.23 m/s near Billund. Groups use realised wind.</text>
+</svg>
