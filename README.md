@@ -2,6 +2,28 @@
 
 [Historical replay](https://heronlantern-pua.github.io/AtmosQuant-Risk/history.html?lang=en) · [Field study](docs/FIELD-STUDY.md) · [Monthly data](docs/months.csv) · [中文说明](docs/GUIDE-ZH.md) · [ETF companion](https://heronlantern-pua.github.io/AtmosQuant/history.html?lang=en)
 
+## What happens when demand moves?
+
+The [three-ETF study](https://github.com/heronlantern-pua/AtmosQuant/blob/main/docs/COMPARISON.md) asks whether weather improves a return forecast. Here a hot, still, cloudy day changes procurement exposure directly. The two studies use different inputs. No ETF signal enters the power model.
+
+In the synthetic joint stress case, shifting 12 MWh lowers the 95th percentile of incremental emissions by **4.96 tCO₂e**. It also raises the average cost in the most expensive 5% of paths by **CNY 1,365.14**. The cap is fixed at 20 MW for both runs, with 1,000 paired paths and seed 1729.
+
+| Load schedule | Cost ES95 (CNY) | Emissions P95 (tCO₂e) |
+| --- | ---: | ---: |
+| Original | 298,111.66 | 231.9579 |
+| Shifted | 299,476.80 | 226.9979 |
+
+The separate five-case search returns **REVIEW**. The [integration test](verify_controls.py) checks seven Flask responses, including a 400 for an invalid 25 MW cap. It also rejects three schedules that violate consent, protected demand or energy balance. [Recorded checks](docs/control-checks.json) · [Proposed shadow trial and empty forms](docs/PILOT.md)
+
+With trusted sibling checkouts of both repositories in a clean Python 3.12 environment, run from this directory
+
+~~~sh
+python -m pip install -r ../AtmosQuant/requirements.txt
+python verify_controls.py ../AtmosQuant
+~~~
+
+This test uses a temporary SQLite store and the Flask test client. No operator, trading system or site equipment receives instructions. The emissions estimates cover incremental purchases only. The forms are for planning a trial. There are no customer records or verified savings. The verification script was prepared with AI assistance.
+
 ## Day-ahead service
 
 [Weather and risk console](https://heronlantern-pua.github.io/AtmosQuant/service.html?lang=en) · [Flask adapter](risk/service.py) · [Integration guide](https://github.com/heronlantern-pua/AtmosQuant/blob/main/SERVICE.md)
